@@ -1,4 +1,3 @@
----
 name: CI
 
 on:
@@ -23,3 +22,44 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  release:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set the image name and tag
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          echo "IMAGE=ghcr.io/${OWNER,,}/gitops-webapp" >> "$GITHUB_ENV"
+          echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push the image
+        run: |
+          docker build -t "$IMAGE:$TAG" .
+          docker push "$IMAGE:$TAG"
+
+      - name: Check out the config repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/gitops-webapp-config
+          token: ${{ secrets.CONFIG_REPO_TOKEN }}
+          path: config
+
+      - name: Update the image tag for dev
+        working-directory: config
+        run: |
+          sed -i -e '/newName:/d' -e "s|newTag: .*|newName: $IMAGE\n    newTag: $TAG|" apps/webapp-kustomize/overlays/dev/kustomization.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update webapp dev image to $TAG"
+          git push
