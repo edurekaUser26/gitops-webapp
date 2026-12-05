@@ -8,10 +8,8 @@ const server = http.createServer((req, res) => {
     res.end("OK\n");
     return;
   }
-  setTimeout(() => {
-    res.writeHead(200, { "Content-Type": "text/plain" });
-    res.end("Hello from the GitOps web app, version 1.1.0!\n");
-  }, 3000);
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("Hello from the GitOps web app, version 1.1.0!\n");
 });
 
 server.listen(PORT, () => {
