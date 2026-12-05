@@ -58,7 +58,7 @@ jobs:
       - name: Update the image tag for dev
         working-directory: config
         run: |
-          sed -i -e '/newName:/d' -e "s|newTag: .*|newName: $IMAGE\n    newTag: $TAG|" apps/webapp-kustomize/overlays/dev/kustomization.yaml
+          sed -i -e '/newName:/d' -e "s|newTag: .*|newName: $IMAGE\n    newTag: \"$TAG\"|" apps/webapp-kustomize/overlays/dev/kustomization.yaml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Update webapp dev image to $TAG"
