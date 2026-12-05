@@ -55,11 +55,11 @@ jobs:
           token: ${{ secrets.CONFIG_REPO_TOKEN }}
           path: config
 
-      - name: Update the image tag for dev
+      - name: Update the image tag for staging
         working-directory: config
         run: |
-          sed -i -e '/newName:/d' -e "s|newTag: .*|newName: $IMAGE\n    newTag: \"$TAG\"|" apps/webapp-kustomize/overlays/dev/kustomization.yaml
+          sed -i -e '/newName:/d' -e "s|newTag: .*|newName: $IMAGE\n    newTag: \"$TAG\"|" apps/webapp-kustomize/overlays/staging/kustomization.yaml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update webapp dev image to $TAG"
+          git commit -am "Update webapp staging image to $TAG"
           git push
